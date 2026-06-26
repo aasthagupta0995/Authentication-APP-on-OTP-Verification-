@@ -3,7 +3,7 @@ export const otpGenerator = () => {
     return otp.toString();
 }
 
-function getOTPHtml(otp){
+export const getOTPHtml = (otp) => {
     return `
     <html>
         <body>

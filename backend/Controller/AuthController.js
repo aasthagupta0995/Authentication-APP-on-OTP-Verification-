@@ -3,13 +3,11 @@ import sessionModel from "../models/session.model.js";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import config from "../config/config.js";
-import {sendEmail} from "../services/email.service.js";
+import { sendEmail } from "../services/email.service.js";
 import cookieParser from "cookie-parser";
 import { otpGenerator } from "../Utils/common.js";
 import { getOTPHtml } from "../Utils/common.js";
-import {otpModel} from "../models/otp.model.js";
-app.use(cookieParser());
-
+import { otpModel }  from "../Models/otp.model.js";
 
 /* ==========================
    Helper: Generate Tokens
@@ -50,24 +48,26 @@ export const registerUser = async (req, res) => {
             username,
             verified: false
         });
-        
+
         const otp = otpGenerator();
-        const html= getOTPHtml(otp);
+        const html = getOTPHtml(otp);
         console.log(`Generated OTP for ${email}: ${otp}`);
-       const otpHash = await bcrypt.hash(otp, 10);
-       await otpModel.create({
-        email,
-        userId: newUser._id,
-        otpHash
-       });
+        const otpHash = await bcrypt.hash(otp, 10);
+        await otpModel.create({
+            email,
+            userId: newUser._id,
+            otpHash
+        });
 
         await sendEmail(email, "Authorize your Gmail for Our App", html);
 
-        res.status(201).json({ message: "User registered successfully", user: {
-            username: newUser.username,
-            email: newUser.email,
-            verified: newUser.verified
-        }});
+        res.status(201).json({
+            message: "User registered successfully", user: {
+                username: newUser.username,
+                email: newUser.email,
+                verified: newUser.verified
+            }
+        });
     } catch (error) {
         res.status(500).json({ message: "Internal server error" });
     }
@@ -81,10 +81,11 @@ export const loginUser = async (req, res) => {
         const { email, password } = req.body;
 
         const user = await userModel.findOne({ email });
-        if (!user) {f
+        if (!user) {
+            f
             return res.status(401).json({ message: "Invalid credentials" });
         }
-        if(!user.verified){
+        if (!user.verified) {
             return res.status(403).json({ message: "Email not verified" });
         }
 
@@ -206,29 +207,31 @@ export const logoutAllDevices = async (req, res) => {
         res.status(500).json({ message: "Internal server error" });
     }
 
-    export const verifyEmail = async (req, res) => {
-        try {
-           const {otp,email} = req.body;
-           //HASH OR UNHASH AS PER REQUIREMNET 
-          const otpHash = await bcrypt.hash(otp, 10);
-          const  OTPdOC = await otpModel.findOne({email:email,otpHash:otpHash});
-          if(!OTPdOC){
-            return res.status(400).json({ message: "Invalid OTP" });
-          }
-          // OTP is valid, proceed with email verification or other logic
-            const user = await userModel.findOne({email:email});
-            if(!user){
-                return res.status(404).json({ message: "User not found" });
-            }
-            // Mark the user's email as verified
-            user.verified = true;
-            await user.save();
-            await otpModel.deleteMany({email:email}); // Optionally delete the OTP after successful verification
-            res.status(200).json({ message: "Email verified successfully" });
-        }
-        catch (error) {
-            res.status(400).json({ message: "Invalid or expired token" });
-        }
-    }
+
 
 };
+
+export const verifyEmail = async (req, res) => {
+    try {
+        const { otp, email } = req.body;
+        //HASH OR UNHASH AS PER REQUIREMNET 
+        const otpHash = await bcrypt.hash(otp, 10);
+        const OTPdOC = await otpModel.findOne({ email: email, otpHash: otpHash });
+        if (!OTPdOC) {
+            return res.status(400).json({ message: "Invalid OTP" });
+        }
+        // OTP is valid, proceed with email verification or other logic
+        const user = await userModel.findOne({ email: email });
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+        // Mark the user's email as verified
+        user.verified = true;
+        await user.save();
+        await otpModel.deleteMany({ email: email }); // Optionally delete the OTP after successful verification
+        res.status(200).json({ message: "Email verified successfully" });
+    }
+    catch (error) {
+        res.status(400).json({ message: "Invalid or expired token" });
+    }
+}

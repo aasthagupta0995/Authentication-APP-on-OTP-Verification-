@@ -3,19 +3,21 @@ import mongoose from "mongoose";
 import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
 import cors from "cors";
+import authRoutes from "./Route/AuthRoute.js";
 
-
-dotenv.config();  // ✅ Only this
+dotenv.config();
 
 const app = express();
 
-// Middleware
+// middleware
 app.use(express.json());
 app.use(cookieParser());
 app.use(cors({
     origin: true,
     credentials: true
 }));
+
+app.use("/api/auth", authRoutes);
 
 
 app.get("/", (req, res) => {
@@ -24,10 +26,10 @@ app.get("/", (req, res) => {
 
 mongoose.connect(process.env.MONGO_URI)
 .then(() => console.log("✅ MongoDB connected"))
-.catch(err => console.log("❌ DB Error:", err));
+.catch(err => console.log("❌ DB error:", err));
 
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
-    console.log(`🚀 Server running on port ${PORT}`);
+    console.log(`🚀 Server running on ${PORT}`);
 });
